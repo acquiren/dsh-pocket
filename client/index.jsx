@@ -242,7 +242,11 @@ function PocketSettingsTab({ rpcCall, t }) {
   };
 
   const stopTunnel = async () => {
-    try { setStatus(await call(POCKET_ENDPOINTS.tunnelStop, {})); } catch { /* 忽略 */ }
+    try {
+      const next = await call(POCKET_ENDPOINTS.tunnelStop, {});
+      setStatus(next);
+      setTunnelState(next.tunnelState ?? null);
+    } catch { /* 忽略 */ }
   };
 
   // tunnelCfg：编辑态 { hostname, token, err } | null；token 输入留空 = 保持已存的 Token 不变
@@ -434,6 +438,26 @@ function PocketSettingsTab({ rpcCall, t }) {
     if (i < 0) return s;
     return (t('ok') === POCKET_ZH.ok ? s.slice(0, i) : s.slice(i + 3)).trim();
   };
+  const reconnectNotice = () => {
+    const retry = tunnelState?.reconnect;
+    if (!retry) return errText(tunnelStateDetail) || t('reconnecting');
+    const attempt = retry.limit === null
+      ? fmt(t, 'relayRetryBackoff', { n: retry.attempt })
+      : fmt(t, 'relayRetryFirstRound', { n: retry.attempt, limit: retry.limit });
+    let progress;
+    if (retry.retryAt === null) {
+      progress = fmt(t, 'relayRetryConnecting', { s: elapsed(retry.attemptStartedAt) });
+    } else {
+      const remaining = Math.max(0, Math.ceil((retry.retryAt - now) / 1000));
+      const clock = `${Math.floor(remaining / 60)}:${String(remaining % 60).padStart(2, '0')}`;
+      progress = remaining > 0 ? fmt(t, 'relayRetryWaiting', { time: clock }) : t('relayRetryDue');
+    }
+    return h('div', null,
+      h('div', null, `${attempt} · ${progress}`),
+      retry.lastError ? h('div', { style: { ...styles.muted, marginTop: 4 } },
+        fmt(t, 'relayRetryLastError', { detail: errText(retry.lastError) })) : null,
+    );
+  };
   // 轻量 Toast：操作成功/失败后短暂提示（自动消失，不打断操作）
   const [toast, setToast] = useState(null);
   const toastTimer = useRef(null);
@@ -589,8 +613,7 @@ function PocketSettingsTab({ rpcCall, t }) {
         h('span', { style: { fontWeight: 600, fontSize: 13 } }, t('wanAccess')),
         tunnelUrl
           ? h('button', { style: { ...styles.btn, height: 28, padding: '0 12px', fontSize: 12, color: 'var(--dsw-alias-state-error-primary,#dc2626)' }, onClick: stopTunnel, disabled: savingTunnelConfig }, t('stopTunnel'))
-          // 自动重连中：旧地址已失效（tunnelUrl 为空），给一个「停止重连」出口——
-          // 否则用户只能干等最多 healthMaxRestarts 轮退避重建，无法取消。
+          // 自动重连时旧地址已失效，保留「停止重连」入口。
           : tunnelRestarting
             ? h('button', { style: { ...styles.btn, height: 28, padding: '0 12px', fontSize: 12, color: 'var(--dsw-alias-state-error-primary,#dc2626)' }, onClick: stopTunnel, disabled: savingTunnelConfig }, t('stopReconnect'))
             : h('button', { style: { ...styles.primary, height: 28, padding: '0 14px', fontSize: 12 }, onClick: startTunnel, disabled: busy || tunnelStarting || savingTunnelConfig },
@@ -598,7 +621,7 @@ function PocketSettingsTab({ rpcCall, t }) {
       ),
       tunnelRestarting
         ? h('div', { style: { marginTop: 8, fontSize: 12, color: 'var(--dsw-alias-state-warn-primary,#b45309)' } },
-          errText(tunnelStateDetail) || t('reconnecting'))
+          reconnectNotice())
         : tunnelStarting
         ? h('div', { style: { marginTop: 8, fontSize: 12, color: 'var(--dsw-alias-label-secondary,#6b7280)' } },
           tunnelPhase === 'downloading'

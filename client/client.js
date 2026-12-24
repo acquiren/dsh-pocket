@@ -2191,6 +2191,12 @@ var zh2 = {
   "relayRunningHint": "\u81EA\u5EFA\u670D\u52A1\u5668\uFF08\u56FA\u5B9A HTTPS \u5730\u5740\uFF09\u2014\u2014\u4EC5\u5728 DSH \u8FD0\u884C\u65F6\u53EF\u7528",
   "relayTakeEffect": "\u5DF2\u4FDD\u5B58\u81EA\u5EFA\u670D\u52A1\u5668\u914D\u7F6E\u2014\u2014\u9700\u5173\u95ED\u5E76\u91CD\u65B0\u5F00\u542F\u516C\u7F51\u8BBF\u95EE\u540E\u751F\u6548",
   "relayConnecting": "\u23F3 \u8FDE\u63A5\u81EA\u5EFA\u670D\u52A1\u5668\uFF08\u901A\u5E38\u51E0\u79D2\uFF09\xB7 \u5DF2\u7B49\u5F85 {s} \u79D2{suffix}",
+  "relayRetryFirstRound": "\u9996\u8F6E\u91CD\u8FDE {n}/{limit}",
+  "relayRetryBackoff": "\u9000\u907F\u91CD\u8FDE\u7B2C {n} \u6B21",
+  "relayRetryWaiting": "\u4E0B\u6B21\u5C1D\u8BD5\u8FD8\u6709 {time}",
+  "relayRetryDue": "\u5373\u5C06\u5C1D\u8BD5\u8FDE\u63A5",
+  "relayRetryConnecting": "\u6B63\u5728\u8FDE\u63A5\u81EA\u5EFA\u4E2D\u7EE7\uFF0C\u5DF2\u7B49\u5F85 {s} \u79D2",
+  "relayRetryLastError": "\u6700\u8FD1\u4E00\u6B21\u5931\u8D25\u539F\u56E0\uFF1A{detail}",
   "disclaimerTitle": "\u26A0\uFE0F \u5B89\u5168\u514D\u8D23\u58F0\u660E",
   "disclaimerBody": "\u5F00\u542F\u516C\u7F51 = \u628A\u672C\u673A DSH\uFF08\u80FD\u6267\u884C\u4EE3\u7801\uFF09\u66B4\u9732\u5230\u4E92\u8054\u7F51\u3002\u4EFB\u4F55\u4EBA\u62FF\u5230\u516C\u7F51\u94FE\u63A5\u548C\u5BC6\u7801\uFF0C\u90FD\u80FD\u8BBF\u95EE\u751A\u81F3\u64CD\u4F5C\u4F60\u7684\u7535\u8111\u3002\u8BF7\u786E\u8BA4\uFF1A\u2460 \u4F7F\u7528\u81EA\u5B9A\u4E49\u5F3A\u5BC6\u7801\u6216\u59A5\u5584\u4FDD\u7BA1\u81EA\u52A8\u5BC6\u7801\uFF1B\u2461 \u7528\u5B8C\u7ACB\u5373\u300C\u5173\u95ED\u516C\u7F51\u300D\uFF1B\u2462 \u516C\u53F8/\u6D89\u5BC6\u7F51\u7EDC\u8BF7\u5148\u786E\u8BA4\u5408\u89C4\u3002",
   "disclaimerAgree": "\u6211\u5DF2\u77E5\u60C5\uFF0C\u540C\u610F\u5F00\u542F",
@@ -2307,6 +2313,12 @@ var en2 = {
   "relayRunningHint": "Self-hosted server (fixed HTTPS URL) \u2014 available only while DSH runs",
   "relayTakeEffect": "Self-hosted config saved \u2014 turn public access off and on again to take effect",
   "relayConnecting": "\u23F3 Connecting to the self-hosted server (usually seconds) \xB7 waiting {s}s{suffix}",
+  "relayRetryFirstRound": "Initial reconnect {n}/{limit}",
+  "relayRetryBackoff": "Backoff retry {n}",
+  "relayRetryWaiting": "Next attempt in {time}",
+  "relayRetryDue": "Starting the next attempt",
+  "relayRetryConnecting": "Connecting to the relay for {s}s",
+  "relayRetryLastError": "Last failure: {detail}",
   "disclaimerTitle": "\u26A0\uFE0F Security disclaimer",
   "disclaimerBody": "Enabling public access exposes this computer\u2019s DSH (which can execute code) to the internet. Anyone with the public link and PIN can reach \u2014 and operate \u2014 your computer. Please confirm: \u2460 use a strong custom PIN or keep the auto-generated one safe; \u2461 turn public access OFF as soon as you\u2019re done; \u2462 on a corporate/classified network, confirm compliance first.",
   "disclaimerAgree": "I understand and agree",
@@ -2423,6 +2435,12 @@ var ja2 = {
   "relayRunningHint": "\u81EA\u524D\u30B5\u30FC\u30D0\u30FC\uFF08\u56FA\u5B9A HTTPS URL\uFF09\u2014 DSH \u306E\u5B9F\u884C\u4E2D\u306E\u307F\u5229\u7528\u3067\u304D\u307E\u3059",
   "relayTakeEffect": "\u81EA\u524D\u30B5\u30FC\u30D0\u30FC\u306E\u8A2D\u5B9A\u3092\u4FDD\u5B58\u3057\u307E\u3057\u305F \u2014 \u53CD\u6620\u3059\u308B\u306B\u306F\u30D1\u30D6\u30EA\u30C3\u30AF\u30A2\u30AF\u30BB\u30B9\u3092\u4E00\u5EA6\u30AA\u30D5\u306B\u3057\u3066\u304B\u3089\u518D\u5EA6\u30AA\u30F3\u306B\u3057\u3066\u304F\u3060\u3055\u3044",
   "relayConnecting": "\u23F3 \u81EA\u524D\u30B5\u30FC\u30D0\u30FC\u306B\u63A5\u7D9A\u4E2D\uFF08\u901A\u5E38\u6570\u79D2\uFF09\xB7 \u5F85\u6A5F {s} \u79D2{suffix}",
+  "relayRetryFirstRound": "\u521D\u56DE\u306E\u518D\u63A5\u7D9A {n}/{limit}",
+  "relayRetryBackoff": "\u5F85\u6A5F\u5F8C\u306E\u518D\u63A5\u7D9A {n} \u56DE\u76EE",
+  "relayRetryWaiting": "\u6B21\u306E\u8A66\u884C\u307E\u3067 {time}",
+  "relayRetryDue": "\u307E\u3082\u306A\u304F\u518D\u63A5\u7D9A\u3092\u8A66\u884C\u3057\u307E\u3059",
+  "relayRetryConnecting": "\u4E2D\u7D99\u30B5\u30FC\u30D0\u30FC\u306B\u63A5\u7D9A\u4E2D\uFF08{s} \u79D2\u7D4C\u904E\uFF09",
+  "relayRetryLastError": "\u76F4\u524D\u306E\u5931\u6557\u7406\u7531\uFF1A{detail}",
   "disclaimerTitle": "\u26A0\uFE0F \u30BB\u30AD\u30E5\u30EA\u30C6\u30A3\u514D\u8CAC\u4E8B\u9805",
   "disclaimerBody": "\u30D1\u30D6\u30EA\u30C3\u30AF\u30A2\u30AF\u30BB\u30B9\u3092\u6709\u52B9\u5316\u3059\u308B \uFF1D \u3053\u306E\u30DE\u30B7\u30F3\u306E DSH\uFF08\u30B3\u30FC\u30C9\u3092\u5B9F\u884C\u3067\u304D\u307E\u3059\uFF09\u3092\u30A4\u30F3\u30BF\u30FC\u30CD\u30C3\u30C8\u306B\u516C\u958B\u3059\u308B\u3053\u3068\u3067\u3059\u3002\u30D1\u30D6\u30EA\u30C3\u30AF\u30EA\u30F3\u30AF\u3068 PIN \u3092\u624B\u306B\u5165\u308C\u305F\u4EBA\u306F\u8AB0\u3067\u3082\u3001\u3042\u306A\u305F\u306E\u30B3\u30F3\u30D4\u30E5\u30FC\u30BF\u306B\u30A2\u30AF\u30BB\u30B9\u3057\u3001\u64CD\u4F5C\u3067\u304D\u3066\u3057\u307E\u3044\u307E\u3059\u3002\u6B21\u3092\u78BA\u8A8D\u3057\u3066\u304F\u3060\u3055\u3044\uFF1A\u2460 \u5F37\u529B\u306A\u30AB\u30B9\u30BF\u30E0 PIN \u3092\u4F7F\u3046\u304B\u3001\u81EA\u52D5\u751F\u6210\u3055\u308C\u305F PIN \u3092\u5B89\u5168\u306B\u4FDD\u7BA1\u3059\u308B\u3002\u2461 \u4F7F\u3044\u7D42\u308F\u3063\u305F\u3089\u3059\u3050\u306B\u300C\u30D1\u30D6\u30EA\u30C3\u30AF\u3092\u505C\u6B62\u300D\u3059\u308B\u3002\u2462 \u4F1A\u793E\uFF0F\u6A5F\u5BC6\u30CD\u30C3\u30C8\u30EF\u30FC\u30AF\u3067\u306F\u4E8B\u524D\u306B\u30B3\u30F3\u30D7\u30E9\u30A4\u30A2\u30F3\u30B9\u3092\u78BA\u8A8D\u3059\u308B\u3002",
   "disclaimerAgree": "\u5185\u5BB9\u3092\u7406\u89E3\u3057\u3001\u6709\u52B9\u5316\u306B\u540C\u610F\u3057\u307E\u3059",
@@ -2629,7 +2647,9 @@ function PocketSettingsTab({ rpcCall, t }) {
   };
   const stopTunnel = async () => {
     try {
-      setStatus(await call(POCKET_ENDPOINTS.tunnelStop, {}));
+      const next = await call(POCKET_ENDPOINTS.tunnelStop, {});
+      setStatus(next);
+      setTunnelState(next.tunnelState ?? null);
     } catch {
     }
   };
@@ -2802,6 +2822,29 @@ function PocketSettingsTab({ rpcCall, t }) {
     const i = s.indexOf(" | ");
     if (i < 0) return s;
     return (t("ok") === zh2.ok ? s.slice(0, i) : s.slice(i + 3)).trim();
+  };
+  const reconnectNotice = () => {
+    const retry = tunnelState?.reconnect;
+    if (!retry) return errText(tunnelStateDetail) || t("reconnecting");
+    const attempt = retry.limit === null ? fmt(t, "relayRetryBackoff", { n: retry.attempt }) : fmt(t, "relayRetryFirstRound", { n: retry.attempt, limit: retry.limit });
+    let progress;
+    if (retry.retryAt === null) {
+      progress = fmt(t, "relayRetryConnecting", { s: elapsed(retry.attemptStartedAt) });
+    } else {
+      const remaining = Math.max(0, Math.ceil((retry.retryAt - now) / 1e3));
+      const clock = `${Math.floor(remaining / 60)}:${String(remaining % 60).padStart(2, "0")}`;
+      progress = remaining > 0 ? fmt(t, "relayRetryWaiting", { time: clock }) : t("relayRetryDue");
+    }
+    return (0, import_react2.createElement)(
+      "div",
+      null,
+      (0, import_react2.createElement)("div", null, `${attempt} \xB7 ${progress}`),
+      retry.lastError ? (0, import_react2.createElement)(
+        "div",
+        { style: { ...styles.muted, marginTop: 4 } },
+        fmt(t, "relayRetryLastError", { detail: errText(retry.lastError) })
+      ) : null
+    );
   };
   const [toast, setToast] = (0, import_react2.useState)(null);
   const toastTimer = (0, import_react2.useRef)(null);
@@ -2990,7 +3033,7 @@ function PocketSettingsTab({ rpcCall, t }) {
       tunnelRestarting ? (0, import_react2.createElement)(
         "div",
         { style: { marginTop: 8, fontSize: 12, color: "var(--dsw-alias-state-warn-primary,#b45309)" } },
-        errText(tunnelStateDetail) || t("reconnecting")
+        reconnectNotice()
       ) : tunnelStarting ? (0, import_react2.createElement)(
         "div",
         { style: { marginTop: 8, fontSize: 12, color: "var(--dsw-alias-label-secondary,#6b7280)" } },
