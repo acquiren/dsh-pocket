@@ -329,6 +329,101 @@ test('进程启动后立即退出：预算耗尽后停手，不无限 spawn', as
   await service.dispose();
 });
 
+test('自建中继首轮失败后每次只试一条连接，退避第六次封顶，恢复后重新计数', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const factory = makeTunnelFactory();
+  const endpoint = 'https://relay.example.test:18444';
+  const singleHandshake = [];
+  const internals = makeInternals({ tunnelFactory: factory });
+  internals.startSelfHostedTunnel = async (options) => {
+    singleHandshake.push(options.singleHandshake);
+    return { ...await factory.startTunnel(options), url: endpoint, metricsPort: undefined };
+  };
+  const fastBackoffs = [5_000, 15_000, 30_000, 60_000, 120_000];
+  const { service } = makeService({
+    internals,
+    getTunnelConfig: () => ({ mode: 'selfhosted', endpoint, relayToken: 'a'.repeat(32) }),
+    healthRestartBackoffMs: fastBackoffs,
+    healthMaxRestarts: 5,
+  });
+  t.after(() => service.dispose());
+  const tick = async (ms) => {
+    t.mock.timers.tick(ms);
+    await new Promise(setImmediate);
+  };
+
+  await service.startTunnel();
+  assert.deepEqual(singleHandshake, [false]);
+  factory.last.exit();
+  for (const delay of fastBackoffs) {
+    factory.failOnce(new Error('电脑断网'));
+    const attempts = factory.spawnCount;
+    await tick(delay - 1);
+    assert.equal(factory.spawnCount, attempts);
+    await tick(1);
+    assert.equal(factory.spawnCount, attempts + 1);
+    assert.equal(singleHandshake.at(-1), false);
+    assert.equal((await service.status()).tunnelState.phase, 'restarting');
+  }
+
+  for (const minutes of [2, 4, 7, 12, 20, 30]) {
+    const status = await service.status();
+    assert.equal(status.tunnelState.phase, 'restarting');
+    assert.match(status.tunnelState.detail, new RegExp(`等待 ${minutes} 分钟`));
+    assert.equal(status.tunnelUrl, null);
+    factory.failOnce(new Error('网络尚未恢复'));
+    const attempts = factory.spawnCount;
+    await tick(minutes * 60_000 - 1);
+    assert.equal(factory.spawnCount, attempts);
+    await tick(1);
+    assert.equal(factory.spawnCount, attempts + 1);
+    assert.equal(singleHandshake.at(-1), true);
+  }
+
+  assert.match((await service.status()).tunnelState.detail, /等待 30 分钟/);
+  await tick(30 * 60_000);
+  assert.equal(factory.spawnCount, 13);
+  assert.equal(singleHandshake.at(-1), true);
+  assert.equal((await service.status()).tunnelUrl, endpoint);
+
+  factory.last.exit();
+  factory.failOnce(new Error('再次断网'));
+  await tick(4_999);
+  assert.equal(factory.spawnCount, 13);
+  await tick(1);
+  assert.equal(factory.spawnCount, 14);
+  assert.equal(singleHandshake.at(-1), false, '再次断开从首轮开始');
+  await tick(15_000);
+  assert.equal(factory.spawnCount, 15);
+  assert.equal((await service.status()).tunnelState.phase, 'ready');
+});
+
+test('停止重连会取消自建中继的长期退避', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const factory = makeTunnelFactory();
+  const endpoint = 'https://relay.example.test:18444';
+  const { service } = makeService({
+    internals: {
+      ...makeInternals({ tunnelFactory: factory }),
+      startSelfHostedTunnel: async (options) => ({ ...await factory.startTunnel(options), url: endpoint, metricsPort: undefined }),
+    },
+    getTunnelConfig: () => ({ mode: 'selfhosted', endpoint, relayToken: 'a'.repeat(32) }),
+    healthMaxRestarts: 1,
+  });
+  t.after(() => service.dispose());
+  await service.startTunnel();
+  factory.failOnce(new Error('电脑断网'));
+  factory.last.exit();
+  await new Promise(setImmediate);
+  assert.match((await service.status()).tunnelState.detail, /等待 2 分钟/);
+
+  service.stopTunnel();
+  t.mock.timers.tick(30 * 60_000);
+  await new Promise(setImmediate);
+  assert.equal(factory.spawnCount, 2);
+  assert.equal((await service.status()).tunnelState.phase, 'idle');
+});
+
 test('连续健康满 healthStableMs 后预算清零：再次失联仍可重建', async () => {
   const { service, factory, setProbe } = makeService({ healthMaxRestarts: 1, healthStableMs: 0 });
   await service.startProxy();

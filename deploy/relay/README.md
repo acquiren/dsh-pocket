@@ -52,6 +52,7 @@ sudo bash install.sh --ip 新服务器公网IP
 - 云安全组和防火墙放行 TCP **80**（ACME HTTP-01 首次签发和续期）及所选 HTTPS 端口。首次签发和日常运行时，80 都只提供 HTTP-01 校验文件，其他路径返回 `404`。
 - TLS 使用 Let's Encrypt 的 IP 地址证书（shortlived 160 小时）。`dsh-pocket-certbot.timer` 每天两次检查续期。检查成功后，同一个 `install.sh` 会同步最新证书，证书有变化时才重启中继。
 - 安装结束后服务已 `enable`，服务器重启后自动启动；电脑的 Pocket 客户端仍只在 DSH 运行时连接。
+- 已连上的自建中继断开后，Pocket 先尝试重连 5 次。仍未恢复时，依次等待 2、4、7、12、20、30 分钟，每次只发起一条握手，之后每 30 分钟再试一次。连上后补满连接池并重置重连次数。可在设置页停止重连。
 - 迁移后保存新配对链接，关闭并重新开启 Pocket 公网访问。换用新二维码后，可停用旧服务器的 `dsh-pocket-relay.service` 和 `dsh-pocket-certbot.timer`。
 - 需要再查看配对链接时，运行 `sudo /opt/dsh-pocket-relay/install.sh --pairing`。
 - 若已有可信 HTTPS 证书，可单独运行 `dsh_pocket_relay.py` 并传入证书、私钥和接入密钥文件。HTTP 监听默认关闭。运行 `python3 dsh_pocket_relay.py --help` 查看参数。
